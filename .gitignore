@@ -1,0 +1,20 @@
+# Release archives
+*.zip
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Tooling caches & logs
+*.log
+*.orig
+*.rej

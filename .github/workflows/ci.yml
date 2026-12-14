@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: PHP syntax, unit tests, and version alignment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Lint PHP files
+        run: |
+          mapfile -t files < <(git ls-files '*.php')
+          for file in "${files[@]}"; do
+            php -l "$file" > /dev/null || exit 1
+          done
+          echo "All ${#files[@]} PHP files parse under PHP 8.2."
+
+      - name: Run unit tests
+        run: php tests/run-tests.php
+
+      - name: Check deploy script syntax
+        run: bash -n scripts/deploy-release.sh
+
+      - name: Verify required files and version alignment
+        run: |
+          set -euo pipefail
+          for path in penalis-guard.php readme.txt license.txt scripts/deploy-release.sh; do
+            [ -f "$path" ] || { echo "::error::Missing required file: $path"; exit 1; }
+          done
+
+          HEADER_VER=$(sed -n 's/^ \* Version:[[:space:]]*\([0-9.]*\).*/\1/p' penalis-guard.php | head -n1)
+          CONST_VER=$(sed -n "s/^define( 'PENALIS_GUARD_VERSION', '\([0-9.]*\)' );.*/\1/p" penalis-guard.php | head -n1)
+          STABLE_TAG=$(sed -n 's/^Stable tag:[[:space:]]*\([0-9.]*\).*/\1/p' readme.txt | head -n1)
+
+          echo "header=$HEADER_VER const=$CONST_VER readme=$STABLE_TAG"
+          [ -n "$HEADER_VER" ]
+          [ "$HEADER_VER" = "$CONST_VER" ]
+          [ "$HEADER_VER" = "$STABLE_TAG" ]
