@@ -15,7 +15,13 @@ WordPress must-use (`mu-plugins`) safety-net plugin for the Penalis ecosystem.
 2. **Baseline Auth Surface Safety Net:**
    - Keeps XML-RPC (`xmlrpc_enabled`, `xmlrpc_methods`) and Application Passwords (`wp_is_application_passwords_available`) disabled at priority `99`, acting as a fail-safe even if `penalis-login` is temporarily inactive.
 
-## Why File Symlink?
+## Requirements
+
+- WordPress 6.4 or higher
+- PHP 8.2 or higher
+- No external Composer or Node runtime dependencies
+
+## Installation & Why File Symlink?
 
 WordPress only auto-loads top-level `.php` files inside `wp-content/mu-plugins/` and ignores subdirectories. To preserve atomic directory releases (`<site-base>/releases/penalis-guard/current/`) without copying files manually on production, WordPress loads `penalis-guard.php` via a **file symlink**:
 
@@ -36,10 +42,24 @@ WordPress only auto-loads top-level `.php` files inside `wp-content/mu-plugins/`
 
 Once bootstrapped, pushing an annotated version tag (`vX.Y.Z`) builds a release ZIP, creates a GitHub Release, and runs `scripts/deploy-release.sh` over SSH with `flock`, downgrade protection, atomic `current` swap, health check, and automatic rollback.
 
-## Local Verification
+## Development & Quality Checks
 
 ```bash
-find . -name '*.php' -exec php -l {} +
+# PHP syntax lint across shipped & test PHP files
+find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+# Standalone PHP CLI unit tests
 php tests/run-tests.php
+
+# Validate VPS deploy script syntax
 bash -n scripts/deploy-release.sh
 ```
+
+## Documentation
+
+- [**Agent & Developer Orientation**](AGENTS.md) — architecture, protected basename contracts, security invariants, and verification gates.
+- [**Changelog**](readme.txt) — release history in WordPress `readme.txt` format.
+
+## License
+
+GPL v2 or later. See [license.txt](./license.txt) for details.
