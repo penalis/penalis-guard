@@ -1,15 +1,20 @@
 name: Build & Release
 
+# Triggered when a version tag is pushed (e.g. v1.2.0)
 on:
   push:
     tags:
       - 'v*'
 
+# One release at a time; never cancel a run that may already be publishing.
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # Verify metadata/tests, package clean MU-plugin ZIP, and create release.
+  # ---------------------------------------------------------------------------
   release:
     name: Build MU-plugin ZIP and create GitHub Release
     runs-on: ubuntu-latest
@@ -19,12 +24,18 @@ jobs:
       zip_name: ${{ steps.build.outputs.zip_name }}
 
     permissions:
-      contents: write
+      contents: write  # required to create releases and upload assets
 
     steps:
+      # -----------------------------------------------------------------------
+      # 1. Checkout the tagged commit
+      # -----------------------------------------------------------------------
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # -----------------------------------------------------------------------
+      # 2. Extract and validate semantic version from the tag
+      # -----------------------------------------------------------------------
       - name: Extract version from tag
         id: version
         run: |
@@ -33,12 +44,18 @@ jobs:
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # -----------------------------------------------------------------------
+      # 3. Set up PHP 8.2 toolchain
+      # -----------------------------------------------------------------------
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           coverage: none
 
+      # -----------------------------------------------------------------------
+      # 4. Verify version alignment, PHP syntax, unit tests, and deploy script
+      # -----------------------------------------------------------------------
       - name: Verify version and run quality checks
         env:
           VERSION: ${{ steps.version.outputs.VERSION }}
@@ -52,6 +69,9 @@ jobs:
           php tests/run-tests.php
           bash -n scripts/deploy-release.sh
 
+      # -----------------------------------------------------------------------
+      # 5. Build clean ZIP archive and ensure no dev files leak
+      # -----------------------------------------------------------------------
       - name: Build ZIP
         id: build
         env:
@@ -76,6 +96,9 @@ jobs:
           mv "$ZIP_NAME" "$GITHUB_WORKSPACE/"
           echo "zip_name=$ZIP_NAME" >> "$GITHUB_OUTPUT"
 
+      # -----------------------------------------------------------------------
+      # 6. Create GitHub Release and attach ZIP asset
+      # -----------------------------------------------------------------------
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
@@ -89,6 +112,9 @@ jobs:
           draft: false
           prerelease: false
 
+      # -----------------------------------------------------------------------
+      # 7. Hand the validated ZIP off to the production deploy job
+      # -----------------------------------------------------------------------
       - name: Upload release ZIP artifact
         uses: actions/upload-artifact@v7
         with:
@@ -97,6 +123,9 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # ---------------------------------------------------------------------------
+  # Production deployment to VPS via locked atomic symlink swap.
+  # ---------------------------------------------------------------------------
   deploy:
     name: Deploy to production VPS
     needs: release
@@ -110,16 +139,26 @@ jobs:
     permissions:
       contents: read
     steps:
+      # -----------------------------------------------------------------------
+      # 1. Checkout deployment script from the tagged commit
+      # -----------------------------------------------------------------------
       - name: Checkout deployment script
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
+      # -----------------------------------------------------------------------
+      # 2. Download the verified release ZIP artifact
+      # -----------------------------------------------------------------------
       - name: Download release ZIP artifact
         uses: actions/download-artifact@v8
         with:
           name: penalis-guard-release-zip
+          path: .
 
+      # -----------------------------------------------------------------------
+      # 3. Upload ZIP via SCP and execute atomic deploy + health check on VPS
+      # -----------------------------------------------------------------------
       - name: Upload and atomically deploy release on VPS
         env:
           VERSION: ${{ needs.release.outputs.version }}

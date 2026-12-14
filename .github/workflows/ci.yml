@@ -1,5 +1,6 @@
 name: CI
 
+# Runs on every push and pull request targeting the main branch.
 on:
   push:
     branches:
@@ -8,6 +9,7 @@ on:
     branches:
       - main
 
+# Cancel stale CI runs on the same ref when new commits arrive.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -16,19 +18,31 @@ permissions:
   contents: read
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # PHP 8.2 syntax compatibility, MU-plugin unit tests, and version alignment.
+  # ---------------------------------------------------------------------------
   verify:
     name: PHP syntax, unit tests, and version alignment
     runs-on: ubuntu-latest
     steps:
+      # -----------------------------------------------------------------------
+      # 1. Checkout repository
+      # -----------------------------------------------------------------------
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # -----------------------------------------------------------------------
+      # 2. Set up PHP 8.2 runtime
+      # -----------------------------------------------------------------------
       - name: Set up PHP 8.2
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           coverage: none
 
+      # -----------------------------------------------------------------------
+      # 3. Lint all tracked PHP files under PHP 8.2
+      # -----------------------------------------------------------------------
       - name: Lint PHP files
         run: |
           mapfile -t files < <(git ls-files '*.php')
@@ -37,12 +51,21 @@ jobs:
           done
           echo "All ${#files[@]} PHP files parse under PHP 8.2."
 
+      # -----------------------------------------------------------------------
+      # 4. Run standalone MU-plugin unit tests
+      # -----------------------------------------------------------------------
       - name: Run unit tests
         run: php tests/run-tests.php
 
+      # -----------------------------------------------------------------------
+      # 5. Validate atomic deploy script syntax
+      # -----------------------------------------------------------------------
       - name: Check deploy script syntax
         run: bash -n scripts/deploy-release.sh
 
+      # -----------------------------------------------------------------------
+      # 6. Verify required files and version alignment across plugin metadata
+      # -----------------------------------------------------------------------
       - name: Verify required files and version alignment
         run: |
           set -euo pipefail
