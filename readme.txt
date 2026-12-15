@@ -14,7 +14,7 @@ WordPress must-use (MU) plugin protecting core Penalis plugins from accidental w
 
 `penalis-guard.php` is a lightweight must-use plugin loaded early by WordPress from `wp-content/mu-plugins/penalis-guard.php`.
 
-* Blocks `deactivate_plugin` in `wp-admin` for `penalis-platform`, `penalis-login`, `penalis-event`, and `penalis-emailer` (while preserving WP-CLI maintenance bypass).
+* Blocks `deactivate_plugin` in `wp-admin` for `penalis-platform`, `penalis-login`, `penalis-event`, `penalis-emailer`, and `penalis-notes` (while preserving WP-CLI maintenance bypass).
 * Replaces the Deactivate link with a passive "Protected core plugin" badge on the Plugins screen.
 * Enforces safety-net filters disabling XML-RPC (`xmlrpc_enabled`, `xmlrpc_methods`) and Application Passwords (`wp_is_application_passwords_available`) even when regular plugins are inactive.
 

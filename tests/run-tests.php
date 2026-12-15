@@ -65,6 +65,7 @@ assert_same(
 		'penalis-login/penalis-login.php',
 		'penalis-event/penalis-event.php',
 		'penalis-emailer/penalis-emailer.php',
+		'penalis-notes/penalis-notes.php',
 	),
 	penalis_guard_target_basenames(),
 	'Uses default plugin basenames when *_BASENAME constants are not defined'
@@ -73,6 +74,8 @@ assert_same(
 // 2. Respects *_BASENAME constants when defined.
 define( 'PENALIS_EMAILER_BASENAME', 'custom-emailer/penalis-emailer.php' );
 assert_true( penalis_guard_is_protected_plugin( 'custom-emailer/penalis-emailer.php' ), 'Matches custom PENALIS_EMAILER_BASENAME constant' );
+define( 'PENALIS_NOTES_BASENAME', 'custom-notes/penalis-notes.php' );
+assert_true( penalis_guard_is_protected_plugin( 'custom-notes/penalis-notes.php' ), 'Matches custom PENALIS_NOTES_BASENAME constant' );
 assert_true( ! penalis_guard_is_protected_plugin( 'hello-dolly/hello.php' ), 'Does not match unrelated plugins' );
 
 // 3. map_meta_cap blocks deactivate_plugin for protected plugins.
