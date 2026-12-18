@@ -4,7 +4,7 @@ Tags: mu-plugin, security, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,10 @@ WordPress must-use (MU) plugin protecting core Penalis plugins from accidental w
 * Enforces safety-net filters disabling XML-RPC (`xmlrpc_enabled`, `xmlrpc_methods`) and Application Passwords (`wp_is_application_passwords_available`) even when regular plugins are inactive.
 
 == Changelog ==
+
+= 1.4.0 =
+* Protect penalis-media (`PENALIS_MEDIA_BASENAME`) from accidental deactivation in `wp-admin` alongside other core Penalis plugins.
+* Add unit test coverage for `PENALIS_MEDIA_BASENAME` and update plugin documentation.
 
 = 1.3.0 =
 * Protect penalis-notes (PENALIS_NOTES_BASENAME) from accidental deactivation in wp-admin alongside other core Penalis plugins.

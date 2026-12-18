@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Penalis Guard
  * Description: Prevents core Penalis plugins from being accidentally deactivated via wp-admin and enforces baseline XML-RPC / Application Passwords hardening.
- * Version:     1.3.0
+ * Version:     1.4.0
  * Requires at least: 6.4
  * Requires PHP: 8.2
  * Author:      Penalis
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PENALIS_GUARD_VERSION', '1.3.0' );
+define( 'PENALIS_GUARD_VERSION', '1.4.0' );
 
 /**
  * Resolve the list of protected plugin basenames.
