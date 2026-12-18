@@ -34,6 +34,7 @@ function penalis_guard_target_basenames() {
 		defined( 'PENALIS_EVENT_BASENAME' ) ? PENALIS_EVENT_BASENAME : 'penalis-event/penalis-event.php',
 		defined( 'PENALIS_EMAILER_BASENAME' ) ? PENALIS_EMAILER_BASENAME : 'penalis-emailer/penalis-emailer.php',
 		defined( 'PENALIS_NOTES_BASENAME' ) ? PENALIS_NOTES_BASENAME : 'penalis-notes/penalis-notes.php',
+		defined( 'PENALIS_MEDIA_BASENAME' ) ? PENALIS_MEDIA_BASENAME : 'penalis-media/penalis-media.php',
 	);
 }
 

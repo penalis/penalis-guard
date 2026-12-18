@@ -26,7 +26,7 @@ Orientation for AI agents working in this public repository (`penalis-guard`). F
 
 ## 3. Protection & Safety-Net Contracts
 
-- **Protected plugin basenames (`penalis_guard_target_basenames()`):** Resolves `PENALIS_PLATFORM_BASENAME`, `PENALIS_LOGIN_BASENAME`, `PENALIS_EVENT_BASENAME`, `PENALIS_EMAILER_BASENAME`, and `PENALIS_NOTES_BASENAME` when defined, falling back to `<slug>/<slug>.php`.
+- **Protected plugin basenames (`penalis_guard_target_basenames()`):** Resolves `PENALIS_PLATFORM_BASENAME`, `PENALIS_LOGIN_BASENAME`, `PENALIS_EVENT_BASENAME`, `PENALIS_EMAILER_BASENAME`, `PENALIS_NOTES_BASENAME`, and `PENALIS_MEDIA_BASENAME` when defined, falling back to `<slug>/<slug>.php`.
 - **Plugins list indicator:** Replaces the missing Deactivate action link with `<span style="color:#646970;">Protected core plugin</span>` via `plugin_action_links`.
 - **Priority-99 auth safety net:** Registers `xmlrpc_enabled`, `xmlrpc_methods`, and `wp_is_application_passwords_available` at priority `99` as a defense-in-depth fail-safe behind `penalis-login`.
 

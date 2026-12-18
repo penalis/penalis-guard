@@ -11,6 +11,7 @@ WordPress must-use (`mu-plugins`) safety-net plugin for the Penalis ecosystem.
      - `penalis-event/penalis-event.php` (`PENALIS_EVENT_BASENAME`)
      - `penalis-emailer/penalis-emailer.php` (`PENALIS_EMAILER_BASENAME`)
      - `penalis-notes/penalis-notes.php` (`PENALIS_NOTES_BASENAME`)
+     - `penalis-media/penalis-media.php` (`PENALIS_MEDIA_BASENAME`)
    - Replaces the Deactivate link in **Plugins** with a passive `Protected core plugin` indicator.
    - Allows `WP_CLI` to bypass the guard for scripted/emergency server maintenance.
 2. **Baseline Auth Surface Safety Net:**
